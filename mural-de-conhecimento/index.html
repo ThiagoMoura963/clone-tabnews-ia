@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mural de Conhecimento</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Literata:ital,opsz,wght@0,7..72,300..600;1,7..72,300..600&display=swap">
+<style>
+/* Layout: a página é o próprio livro — folha de rosto, os personagens como páginas soltas (frente e nota de margem no verso), e um colofão no fim. */
+:root {
+  --paper: #ECEEF2;
+  --card: #F7F8FA;
+  --ink: #151A2C;
+  --muted: #586079;
+  --rule: #C7CCD8;
+  --spectral: #2C59C4;
+  --lamp: #985D16;
+  --lunar: #4F5B79;
+  --glow: rgba(44, 89, 196, .14);
+  --shadow: rgba(21, 26, 44, .10);
+
+  --display: "Bodoni Moda", "Bodoni 72", Didot, Georgia, serif;
+  --text: "Literata", Georgia, "Times New Roman", serif;
+
+  --s-xs: .8125rem;
+  --s-sm: .9375rem;
+  --s-md: 1.0625rem;
+  --s-lg: 1.375rem;
+  --s-xl: 2rem;
+  --s-2xl: 3rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0D1020;
+    --card: #141930;
+    --ink: #E2E5EE;
+    --muted: #99A0B8;
+    --rule: #283050;
+    --spectral: #8CADFF;
+    --lamp: #E3A85E;
+    --lunar: #C8D2EA;
+    --glow: rgba(140, 173, 255, .16);
+    --shadow: rgba(0, 0, 0, .45);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0D1020;
+  --card: #141930;
+  --ink: #E2E5EE;
+  --muted: #99A0B8;
+  --rule: #283050;
+  --spectral: #8CADFF;
+  --lamp: #E3A85E;
+  --lunar: #C8D2EA;
+  --glow: rgba(140, 173, 255, .16);
+  --shadow: rgba(0, 0, 0, .45);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--text);
+  font-size: var(--s-md);
+  line-height: 1.65;
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
+}
+.wrap {
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+h1, h2, h3 { text-wrap: balance; margin: 0; font-weight: 400; }
+p { margin: 0; }
+:focus-visible { outline: 2px solid var(--spectral); outline-offset: 3px; border-radius: 2px; }
+
+.eyebrow {
+  font-family: var(--text);
+  font-size: var(--s-xs);
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ---------- Folha de rosto ---------- */
+.hero {
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+  padding-top: calc(env(safe-area-inset-top, 0px) + 5.5rem);
+  padding-bottom: 5rem;
+  text-align: center;
+  background:
+    radial-gradient(60% 55% at 50% 42%, var(--glow), transparent 70%),
+    var(--paper);
+  border-bottom: 1px solid var(--rule);
+  overflow: hidden;
+}
+.hero .wrap { display: grid; justify-items: center; gap: 1.5rem; }
+.hero .eyebrow { animation: fade 1.2s .1s both; }
+.title {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: clamp(3.4rem, 15vw, 8.75rem);
+  line-height: .95;
+  letter-spacing: .12em;
+  margin-right: -.12em; /* compensa o espaçamento da última letra */
+}
+.title span {
+  display: inline-block;
+  animation: letter 1.4s cubic-bezier(.2, .7, .2, 1) both;
+  animation-delay: calc(.25s + var(--i) * .11s);
+}
+.part {
+  font-family: var(--display);
+  font-style: italic;
+  font-size: var(--s-lg);
+  color: var(--spectral);
+  animation: fade 1.2s 1.1s both;
+}
+.line {
+  width: min(240px, 50vw);
+  height: 1px;
+  background: var(--ink);
+  opacity: .5;
+  transform-origin: center;
+  animation: draw 1.2s 1.2s cubic-bezier(.6, 0, .2, 1) both;
+}
+.subtitle {
+  max-width: 34ch;
+  font-size: clamp(1.125rem, 2.4vw, 1.375rem);
+  font-style: italic;
+  font-weight: 300;
+  line-height: 1.5;
+  animation: fade 1.4s 1.45s both;
+}
+.place {
+  font-size: var(--s-xs);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  animation: fade 1.4s 1.7s both;
+}
+
+/* ---------- Seção dos personagens ---------- */
+.cast { padding-block: 5rem 3rem; }
+.cast-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 1rem 2rem;
+  padding-bottom: 1.5rem;
+  margin-bottom: 2.5rem;
+  border-bottom: 1px solid var(--rule);
+}
+.cast-head h2 {
+  font-family: var(--display);
+  font-size: clamp(2rem, 4.5vw, var(--s-2xl));
+  line-height: 1.1;
+  margin-top: .5rem;
+}
+.hint { font-size: var(--s-sm); font-style: italic; color: var(--muted); max-width: 30ch; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2rem;
+}
+
+.card {
+  --tone: var(--spectral);
+  position: relative;
+  perspective: 1800px;
+  cursor: pointer;
+  transition: transform .5s cubic-bezier(.2, .7, .2, 1);
+  min-width: 0;
+}
+.card[data-kind="lamp"] { --tone: var(--lamp); }
+.card[data-kind="lunar"] { --tone: var(--lunar); }
+.card:hover { transform: translateY(-4px); }
+
+.card-inner {
+  display: grid;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform .9s cubic-bezier(.25, .8, .25, 1);
+}
+.card.is-turned .card-inner { transform: rotateY(180deg); }
+
+.face {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+  padding: 1.5rem 1.5rem 1.25rem;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  box-shadow: 0 1px 0 var(--shadow);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  transition: box-shadow .5s ease;
+}
+.card:hover .face { box-shadow: 0 18px 40px -22px var(--shadow), 0 1px 0 var(--shadow); }
+.back {
+  transform: rotateY(180deg);
+  justify-content: space-between;
+  background:
+    radial-gradient(90% 60% at 50% 0%, var(--glow), transparent 70%),
+    var(--card);
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+  gap: .75rem;
+  font-size: var(--s-xs);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.meta .animus { color: var(--tone); }
+
+.portrait {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 5 / 4;
+  max-width: 100%;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  overflow: hidden;
+  background:
+    repeating-radial-gradient(circle at 50% 58%, transparent 0 22px, var(--rule) 22px 23px),
+    var(--paper);
+}
+.portrait::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 58%, var(--paper) 0 30%, transparent 62%);
+  opacity: .92;
+}
+.portrait::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 58%, var(--tone), transparent 55%);
+  opacity: .14;
+  transition: opacity .6s ease;
+}
+.card:hover .portrait::after { opacity: .26; }
+.emblem {
+  position: relative;
+  z-index: 1;
+  width: 38%;
+  max-width: 120px;
+  height: auto;
+  color: var(--tone);
+  transition: transform .8s cubic-bezier(.2, .7, .2, 1);
+}
+.card:hover .emblem { transform: scale(1.07) rotate(-3deg); }
+.portrait-cap {
+  position: absolute;
+  padding-inline: .75rem;
+  z-index: 1;
+  bottom: .6rem;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: .6875rem;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.name {
+  font-family: var(--display);
+  font-size: var(--s-xl);
+  line-height: 1.1;
+}
+.alias { font-style: italic; font-size: var(--s-md); color: var(--muted); }
+.desc { font-size: var(--s-sm); color: var(--muted); line-height: 1.6; }
+.remark {
+  margin: 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+  font-style: italic;
+  font-size: var(--s-md);
+  line-height: 1.6;
+}
+.turn {
+  margin-top: auto;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .25rem 0;
+  border: 0;
+  background: none;
+  color: var(--tone);
+  font: inherit;
+  font-size: var(--s-xs);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.turn svg { width: 14px; height: 14px; transition: transform .6s ease; }
+.card:hover .turn svg { transform: rotate(-180deg); }
+
+.back .eyebrow { color: var(--tone); }
+.note {
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 1.3rem;
+  line-height: 1.45;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity .7s ease .35s, transform .7s ease .35s;
+}
+.card.is-turned .note { opacity: 1; transform: none; }
+.sign { font-size: var(--s-xs); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+
+/* ---------- Epígrafe ---------- */
+.epigraph { padding-block: 3rem 5rem; }
+.epigraph figure {
+  margin: 0 auto;
+  max-width: 46rem;
+  display: grid;
+  gap: 1.25rem;
+  justify-items: center;
+  text-align: center;
+}
+.ornament { width: 56px; height: 12px; color: var(--spectral); }
+.epigraph blockquote {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(1.5rem, 3.4vw, 2.25rem);
+  line-height: 1.3;
+}
+.epigraph figcaption { font-size: var(--s-sm); font-style: italic; color: var(--muted); }
+
+/* ---------- Encerramento ---------- */
+.closing {
+  padding-block: 5.5rem 4rem;
+  border-top: 1px solid var(--rule);
+  background:
+    radial-gradient(70% 60% at 50% 100%, var(--glow), transparent 70%),
+    var(--paper);
+}
+.closing-body {
+  max-width: 40rem;
+  margin-inline: auto;
+  display: grid;
+  gap: 1.5rem;
+}
+.closing h2 {
+  font-family: var(--display);
+  font-size: clamp(2.25rem, 5vw, 3.5rem);
+  line-height: 1.05;
+}
+.prose { font-size: 1.125rem; line-height: 1.75; }
+.lede::first-letter {
+  float: left;
+  font-family: var(--display);
+  font-size: 4.2em;
+  line-height: .8;
+  padding: .08em .1em 0 0;
+  color: var(--spectral);
+}
+.whisper {
+  margin-block: 1.5rem;
+  text-align: center;
+  font-family: var(--display);
+  font-style: italic;
+  font-size: clamp(2rem, 6vw, 3.25rem);
+  color: var(--spectral);
+  animation: breathe 5s ease-in-out infinite;
+}
+.call {
+  font-family: var(--display);
+  font-size: var(--s-lg);
+  font-style: italic;
+}
+.dedication {
+  margin-top: 1.5rem;
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  text-align: center;
+}
+.dedication p {
+  max-width: 32ch;
+  font-family: var(--display);
+  font-style: italic;
+  font-size: var(--s-lg);
+  line-height: 1.45;
+}
+.dedication .sign {
+  font-family: var(--text);
+  font-style: normal;
+  font-size: var(--s-xs);
+}
+
+.colophon {
+  padding-block: 2.5rem 3rem;
+  text-align: center;
+  font-size: var(--s-xs);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ---------- Revelação ao rolar ---------- */
+.reveal.in { animation: rise 1s cubic-bezier(.2, .7, .2, 1) backwards; animation-delay: calc(var(--i, 0) * .09s); }
+
+@keyframes letter {
+  from { opacity: 0; transform: translateY(.18em); filter: blur(10px); }
+  to   { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes breathe {
+  0%, 100% { text-shadow: 0 0 0 transparent; opacity: .85; }
+  50% { text-shadow: 0 0 22px var(--glow); opacity: 1; }
+}
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 960px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid > .card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .grid { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .cast-head { grid-template-columns: minmax(0, 1fr); }
+  .hero { padding-top: calc(env(safe-area-inset-top, 0px) + 4rem); padding-bottom: 3.5rem; }
+  .cast, .closing { padding-block: 3.5rem 2.5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; }
+  .card, .card-inner, .emblem, .turn svg { transition: none !important; }
+  .card:hover { transform: none; }
+  .card.is-turned .card-inner { transform: none; }
+  .back { transform: none; opacity: 0; transition: opacity .2s ease; }
+  .front { transition: opacity .2s ease; }
+  .card.is-turned .back { opacity: 1; }
+  .card.is-turned .front { opacity: 0; }
+  .note { opacity: 1; transform: none; transition: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Mural de Conhecimento</p>
+    <h1 class="title" aria-label="Animus"><span style="--i:0" aria-hidden="true">A</span><span style="--i:1" aria-hidden="true">N</span><span style="--i:2" aria-hidden="true">I</span><span style="--i:3" aria-hidden="true">M</span><span style="--i:4" aria-hidden="true">U</span><span style="--i:5" aria-hidden="true">S</span></h1>
+    <p class="part">Despertados · Parte 1</p>
+    <div class="line" aria-hidden="true"></div>
+    <p class="subtitle">Almas antigas despertam no pior dia de cada um. O resto da vida é decidir o que fazer com a força que ficou.</p>
+    <p class="place">São Vicente · Santos · Baixada Santista</p>
+  </div>
+</header>
+
+<main>
+  <section class="cast" aria-labelledby="cast-title">
+    <div class="wrap">
+      <div class="cast-head">
+        <div>
+          <p class="eyebrow">Índice de personagens</p>
+          <h2 id="cast-title">Quem desperta, e quem segura a mão de quem despertou</h2>
+        </div>
+        <p class="hint">Clique em um cartão para virar a página e ler a nota de margem.</p>
+      </div>
+
+      <div class="grid">
+
+        <article class="card reveal" data-kind="spectral" style="--i:0">
+          <div class="card-inner">
+            <div class="face front">
+              <div class="meta"><span class="animus">Animus · Lobo</span><span>Capítulo 1</span></div>
+              <div class="portrait" aria-hidden="true"><svg class="emblem" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M42 8C38 26 30 42 16 56"/><path d="M50 12C46 30 38 46 26 58"/><path d="M34 6C30 22 24 36 12 48"/></svg><span class="portrait-cap">as garras</span></div>
+              <h3 class="name">Lukas</h3>
+              <p class="desc">Vinte anos, trabalha numa escola da Presidente Wilson e divide a casa com a mãe e a irmã. Desperta no chão da sala, no pior dia da vida dele, e ganha garras, faro e um lobo que fala em sonho.</p>
+              <blockquote class="remark"><p>“O que me pegou no Lukas é que ele erra de verdade. Bate demais naquele cara logo no começo, se odeia pelo sorriso que deu, e o livro não passa pano. Dá pra acreditar no herói justamente porque ele não nasce pronto.”</p></blockquote>
+              <button class="turn" type="button" aria-expanded="false">Nota de margem <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v2.2h-2.2"/></svg></button>
+            </div>
+            <div class="face back">
+              <p class="eyebrow">Nota de margem</p>
+              <p class="note">Ele ainda não escolheu um nome de herói. Lobo Noturno, Lobo da Noite, “cachorro da noite”… E o lobo respondendo “Mestre dos Magos” com “posso ser um lobo, mas entendo sarcasmo” foi a hora que eu ri alto lendo.</p>
+              <p class="sign">Lukas · Animus Lobo</p>
+              <button class="turn" type="button" aria-expanded="true">Voltar à página <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.5-3.6M3 2.5v2.2h2.2"/></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article class="card reveal" data-kind="spectral" style="--i:1">
+          <div class="card-inner">
+            <div class="face front">
+              <div class="meta"><span class="animus">Animus · Corvo</span><span>Prólogo</span></div>
+              <div class="portrait" aria-hidden="true"><svg class="emblem" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 54 48 12"/><path d="M48 12c8 12-2 32-24 34-2-14 8-28 24-34z"/><path d="M38 22l6 4M33 28l7 5M28 34l7 5"/></svg><span class="portrait-cap">a pena</span></div>
+              <h3 class="name">Rave</h3>
+              <p class="desc">Asas azuis translúcidas e uma máscara preta com dois círculos brancos no lugar dos olhos. Chega à história fazendo justiça com as próprias mãos e ameaça matar o Lukas na primeira conversa.</p>
+              <blockquote class="remark"><p>“A Rave tem o arco que mais me surpreendeu. Começa como ameaça e vai baixando a guarda aos poucos, sem perder o jeito seco. A cena dela levando o Lukas acima das nuvens pra ver a lua é a mais bonita do livro.”</p></blockquote>
+              <button class="turn" type="button" aria-expanded="false">Nota de margem <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v2.2h-2.2"/></svg></button>
+            </div>
+            <div class="face back">
+              <p class="eyebrow">Nota de margem</p>
+              <p class="note">Os apelidos que os dois trocam são um capítulo à parte: Mulher Penosa, Garota Urubu, garota periquito, e ela devolvendo com “cachorro da noite”. E a frase da mãe dela, “seja o brilho de esperança num mundo que tá tão doente de amor”, ficou comigo.</p>
+              <p class="sign">Rave · Animus Corvo</p>
+              <button class="turn" type="button" aria-expanded="true">Voltar à página <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.5-3.6M3 2.5v2.2h2.2"/></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article class="card reveal" data-kind="lamp" style="--i:2">
+          <div class="card-inner">
+            <div class="face front">
+              <div class="meta"><span class="animus">Sem Animus</span><span>Capítulo 1</span></div>
+              <div class="portrait" aria-hidden="true"><svg class="emblem" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 40h48"/><path d="M20 40a12 12 0 0 1 24 0"/><path d="M32 20v4M18 26l3 3M46 26l-3 3"/><path d="M12 48q4-3 8 0t8 0 8 0 8 0 8 0 8 0"/><path d="M18 55q4-3 8 0t8 0 8 0 8 0"/></svg><span class="portrait-cap">o píer ao entardecer</span></div>
+              <h3 class="name">Raíssa</h3>
+              <p class="desc">Amiga de longa data, depois namorada. Escolhe as palavras com cuidado, liga os pontos antes de qualquer um e não aceita meia verdade.</p>
+              <blockquote class="remark"><p>“Gostei que a Raíssa nunca vira só ‘a namorada do herói’. Ela percebe tudo sozinha, cobra sinceridade e não aceita ser deixada de fora. É a pessoa mais adulta daquela turma.”</p></blockquote>
+              <button class="turn" type="button" aria-expanded="false">Nota de margem <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v2.2h-2.2"/></svg></button>
+            </div>
+            <div class="face back">
+              <p class="eyebrow">Nota de margem</p>
+              <p class="note">“A dor não some de uma hora pra outra, mas você não precisa carregá-la sozinho.” Ela diz isso no capítulo 2, e o resto do livro passa provando que ela tinha razão.</p>
+              <p class="sign">Raíssa · Sem Animus</p>
+              <button class="turn" type="button" aria-expanded="true">Voltar à página <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.5-3.6M3 2.5v2.2h2.2"/></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article class="card reveal" data-kind="lamp" style="--i:0">
+          <div class="card-inner">
+            <div class="face front">
+              <div class="meta"><span class="animus">Sem Animus</span><span>Capítulo 1</span></div>
+              <div class="portrait" aria-hidden="true"><svg class="emblem" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 24h28a10 10 0 0 1 10 10v4a8 8 0 0 1-14 5l-4-4H26l-4 4a8 8 0 0 1-14-5v-4a10 10 0 0 1 10-10z"/><path d="M20 29v8M16 33h8"/><circle cx="42" cy="30" r="1.6"/><circle cx="47" cy="35" r="1.6"/></svg><span class="portrait-cap">o videogame</span></div>
+              <h3 class="name">Kato</h3>
+              <p class="desc">O melhor amigo. Fala alto, acha o amor da vida dele uma vez por semana e chama o Lukas de cagão com todo o carinho do mundo.</p>
+              <blockquote class="remark"><p>“O Kato é o amigo que todo mundo tem ou queria ter. Zoa o Lukas o tempo todo e mesmo assim é o primeiro a aparecer quando ele precisa. O ‘eu nunca’ do churrasco foi o capítulo em que eu mais ri.”</p></blockquote>
+              <button class="turn" type="button" aria-expanded="false">Nota de margem <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v2.2h-2.2"/></svg></button>
+            </div>
+            <div class="face back">
+              <p class="eyebrow">Nota de margem</p>
+              <p class="note">Ele empurra o Lukas pra cima da Raíssa o livro inteiro, sempre aos gritos de “cagão”. Por trás da bagunça tem um coração bem mole, e o livro sabe a hora certa de mostrar isso.</p>
+              <p class="sign">Kato · Melhor amigo</p>
+              <button class="turn" type="button" aria-expanded="true">Voltar à página <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.5-3.6M3 2.5v2.2h2.2"/></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article class="card reveal" data-kind="lunar" style="--i:1">
+          <div class="card-inner">
+            <div class="face front">
+              <div class="meta"><span class="animus">Animus · Coruja</span><span>Capítulo 10</span></div>
+              <div class="portrait" aria-hidden="true"><svg class="emblem" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M38 10a22 22 0 1 0 16 34 18 18 0 1 1-16-34z"/><path d="M50 14v4M48 16h4M14 18v3M12.5 19.5h3"/></svg><span class="portrait-cap">a lua</span></div>
+              <h3 class="name">Edviges</h3>
+              <p class="desc">Gêmea do Root. Asas brancas, cor de luar. Fala baixo, luta com método e achou no depósito do avô o caderno de couro sobre o Esquecido.</p>
+              <blockquote class="remark"><p>“A Edviges luta calma do lado da Rave, que luta com raiva, e as duas se encaixam. Quando o fragmento chama a calma dela de inútil, ela responde: ‘Serenidade ajuda a acertar melhor. Quer ver?’ Que resposta.”</p></blockquote>
+              <button class="turn" type="button" aria-expanded="false">Nota de margem <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v2.2h-2.2"/></svg></button>
+            </div>
+            <div class="face back">
+              <p class="eyebrow">Nota de margem</p>
+              <p class="note">Só no capítulo 18 a gente descobre o que ela enfrentou antes de despertar. Isso mudou como eu leio a calma dela: é de quem já esteve perto demais do fim e decidiu não deixar o medo mandar.</p>
+              <p class="sign">Edviges · Animus Coruja</p>
+              <button class="turn" type="button" aria-expanded="true">Voltar à página <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.5-3.6M3 2.5v2.2h2.2"/></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article class="card reveal" data-kind="lunar" style="--i:2">
+          <div class="card-inner">
+            <div class="face front">
+              <div class="meta"><span class="animus">Animus · Coruja</span><span>Capítulo 10</span></div>
+              <div class="portrait" aria-hidden="true"><svg class="emblem" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M32 8l18 7v15c0 12-8 21-18 26-10-5-18-14-18-26V15z"/><path d="M32 15l11 4.5V30c0 8-5 14-11 17.5"/></svg><span class="portrait-cap">o escudo</span></div>
+              <h3 class="name">Root <span class="alias">Marcos</span></h3>
+              <p class="desc">Gêmeo da Edviges. Não voa, mas as asas viram escudo. Esquece de vigiar a retaguarda e sabe quem o Lukas é desde a primeira noite na praia.</p>
+              <blockquote class="remark"><p>“Root é o personagem que eu chamaria pra sair. Debochado, admite que a irmã ficou com o poder melhor, e mesmo assim é ele que segura o soco quando o Lukas cai no fogo.”</p></blockquote>
+              <button class="turn" type="button" aria-expanded="false">Nota de margem <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v2.2h-2.2"/></svg></button>
+            </div>
+            <div class="face back">
+              <p class="eyebrow">Nota de margem</p>
+              <p class="note">“Proteger não é virar pedra. É continuar humano mesmo quando dói.” A conversa dele no terraço chegou na hora em que o Lukas mais precisava. E ele achou o Instagram do Lukas sem ninguém saber como.</p>
+              <p class="sign">Root · Animus Coruja</p>
+              <button class="turn" type="button" aria-expanded="true">Voltar à página <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.5-3.6M3 2.5v2.2h2.2"/></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article class="card reveal" data-kind="lamp" style="--i:0">
+          <div class="card-inner">
+            <div class="face front">
+              <div class="meta"><span class="animus">Sem Animus</span><span>Capítulo 1</span></div>
+              <div class="portrait" aria-hidden="true"><svg class="emblem" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M24 17c-2-3 2-5 0-8M32 17c-2-3 2-5 0-8M40 17c-2-3 2-5 0-8" opacity=".55"/><rect x="10" y="24" width="44" height="7" rx="2"/><path d="M27 24v-3h10v3"/><path d="M12 31h40v17a6 6 0 0 1-6 6H18a6 6 0 0 1-6-6z"/><path d="M10 27.5H6.5M54 27.5h3.5"/><path d="M18 40h28" opacity=".4"/></svg><span class="portrait-cap">a marmita de todo dia</span></div>
+              <h3 class="name">Dona Cláudia</h3>
+              <p class="desc">Mãe do Lukas e da Julie. Monta a marmita que ele esquece, faz suco de maracujá e as perguntas certas na hora do jantar.</p>
+              <blockquote class="remark"><p>“A conversa na cozinha do capítulo 3 sustenta a moral do livro inteiro. ‘Suas emoções sobre isso são válidas. O que você faz a partir delas, não.’ Nenhuma mãe de super-herói tinha me dito isso antes.”</p></blockquote>
+              <button class="turn" type="button" aria-expanded="false">Nota de margem <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v2.2h-2.2"/></svg></button>
+            </div>
+            <div class="face back">
+              <p class="eyebrow">Nota de margem</p>
+              <p class="note">No fim ela se arruma pra um encontro, nervosa, e meio que pede a bênção do filho sem pedir. Uma cena pequena e muito verdadeira. Ela também merecia recomeçar.</p>
+              <p class="sign">Dona Cláudia · Sem Animus</p>
+              <button class="turn" type="button" aria-expanded="true">Voltar à página <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.5-3.6M3 2.5v2.2h2.2"/></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article class="card reveal" data-kind="lamp" style="--i:1">
+          <div class="card-inner">
+            <div class="face front">
+              <div class="meta"><span class="animus">Sem Animus</span><span>Capítulo 1</span></div>
+              <div class="portrait" aria-hidden="true"><svg class="emblem" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 10l46-3 2 48-46 3z" opacity=".5"/><circle cx="23" cy="26" r="4.5"/><path d="M19.5 23.5l.5-5 3 3M26.5 23.5l-.5-5-3 3"/><path d="M23 30.5v12M23 34l-5 4M23 34l5 4M23 42.5l-4 6M23 42.5l4 6"/><circle cx="42" cy="26" r="4"/><path d="M42 30v12M42 34l-4 4M42 34l4 4M42 42l-3 6M42 42l3 6"/><path d="M42 33c6-6 12-4 11 4-3-2-7-2-11-1M42 33c-6-6-12-4-11 4 3-2 7-2 11-1" opacity=".7"/></svg><span class="portrait-cap">o desenho dos heróis da TV</span></div>
+              <h3 class="name">Julie</h3>
+              <p class="desc">Oito anos, cabelo enroladinho, assiste Globo Rural às seis e meia da manhã porque “tem boi”. Desenha os heróis da TV sem saber quem está atrás de uma das máscaras.</p>
+              <blockquote class="remark"><p>“A Julie é a criança mais bem escrita que eu li em muito tempo. Cobra cem reais por um chá imaginário e, no último capítulo, pergunta se vai esquecer a voz do pai. Rir e engasgar com a mesma personagem não é fácil de fazer.”</p></blockquote>
+              <button class="turn" type="button" aria-expanded="false">Nota de margem <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v2.2h-2.2"/></svg></button>
+            </div>
+            <div class="face back">
+              <p class="eyebrow">Nota de margem</p>
+              <p class="note">O desenho dela, um encapuzado com orelhinhas de lobo do lado de umas asas azuis, me derreteu. Ela torce pelo irmão sem saber que é ele.</p>
+              <p class="sign">Julie · Sem Animus</p>
+              <button class="turn" type="button" aria-expanded="true">Voltar à página <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.5-3.6M3 2.5v2.2h2.2"/></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article class="card reveal" data-kind="lamp" style="--i:2">
+          <div class="card-inner">
+            <div class="face front">
+              <div class="meta"><span class="animus">Em memória</span><span>Capítulo 1</span></div>
+              <div class="portrait" aria-hidden="true"><svg class="emblem" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="10" width="32" height="38" rx="1"/><rect x="21" y="15" width="22" height="28"/><path d="M31 15l4 8-3 5 4 6-2 9"/><path d="M26 48l-5 8M38 48l5 8"/></svg><span class="portrait-cap">o porta-retrato</span></div>
+              <h3 class="name">O avô</h3>
+              <p class="desc">Assiste Mazzaropi no sofá e chama o neto de “fi da mãe”. Sai cedo da história, mas o livro inteiro continua falando com ele.</p>
+              <blockquote class="remark"><p>“Ele aparece em poucas páginas e mesmo assim é a voz que o Lukas procura até o fim. ‘A gente faz o que pode. E às vezes isso tem que bastar.’ Essa frase volta no último capítulo e fecha o ciclo direitinho.”</p></blockquote>
+              <button class="turn" type="button" aria-expanded="false">Nota de margem <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v2.2h-2.2"/></svg></button>
+            </div>
+            <div class="face back">
+              <p class="eyebrow">Nota de margem</p>
+              <p class="note">“Se eu consegui conquistar sua avó, você consegue segurar essa barra.” Todo mundo devia ter um avô assim. O porta-retrato rachando bem em cima do rosto do Lukas, no capítulo 16, foi um golpe.</p>
+              <p class="sign">O avô · Em memória</p>
+              <button class="turn" type="button" aria-expanded="true">Voltar à página <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.5-3.6M3 2.5v2.2h2.2"/></svg></button>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <section class="epigraph" aria-label="Epígrafe">
+    <div class="wrap">
+      <figure class="reveal">
+        <svg class="ornament" viewBox="0 0 56 12" fill="currentColor" aria-hidden="true"><path d="M8 6 11 3l3 3-3 3z"/><path d="M25 6l3-4 3 4-3 4z"/><path d="M42 6l3-3 3 3-3 3z"/></svg>
+        <blockquote><p>“Alguns Animus serão verdadeiramente malignos, podres até o coração. Outros… apenas estão sofrendo.”</p></blockquote>
+        <figcaption>O lobo, na última visita ao sonho do Lukas · Capítulo 4</figcaption>
+      </figure>
+    </div>
+  </section>
+</main>
+
+<footer class="closing" aria-labelledby="closing-title">
+  <div class="wrap">
+    <div class="closing-body reveal">
+      <p class="eyebrow">Fim da Parte 1</p>
+      <h2 id="closing-title">E agora você vai querer saber o resto.</h2>
+      <p class="prose lede">Uma moça cai do oitavo andar e levanta sem um arranhão. Um rapaz perde o avô e acorda com garras. Doze famílias fizeram um pacto com espíritos animais muito tempo atrás, e até aqui só conhecemos três: o lobo, o corvo e a coruja. As outras nove estão em algum lugar, e o Esquecido também está procurando por elas.</p>
+      <p class="prose">Tem um vigilante que ainda não escolheu nome de herói, uma garota que voa e não confia em ninguém, e uma cidade dividida entre aplaudir e ter medo deles. E, numa noite qualquer, um lobo aparece em sonho e diz uma frase que muda tudo:</p>
+      <p class="whisper">“Eu sou seu Animus.”</p>
+      <p class="call">Começa numa sexta-feira qualquer, em São Vicente. Não fica assim por muito tempo.</p>
+      <div class="dedication">
+        <svg class="ornament" viewBox="0 0 56 12" fill="currentColor" aria-hidden="true"><path d="M8 6 11 3l3 3-3 3z"/><path d="M25 6l3-4 3 4-3 4z"/><path d="M42 6l3-3 3 3-3 3z"/></svg>
+        <p>A Parte 1 de Animus tem um prólogo e vinte capítulos. Vale começar hoje.</p>
+        <p class="sign">Um leitor</p>
+      </div>
+    </div>
+  </div>
+  <p class="colophon wrap">Mural de Conhecimento · uma homenagem a Animus: Despertados</p>
+</footer>
+
+<script>
+(function () {
+  var cards = document.querySelectorAll('.card');
+  cards.forEach(function (card) {
+    var front = card.querySelector('.front');
+    var back = card.querySelector('.back');
+
+    function set(turned) {
+      card.classList.toggle('is-turned', turned);
+      front.inert = turned;
+      back.inert = !turned;
+      front.setAttribute('aria-hidden', String(turned));
+      back.setAttribute('aria-hidden', String(!turned));
+    }
+    set(false);
+
+    card.addEventListener('click', function () {
+      var sel = window.getSelection && window.getSelection();
+      if (sel && String(sel).length > 0) return; // não vira se a pessoa estiver selecionando texto
+      var hadFocus = card.contains(document.activeElement);
+      var turned = !card.classList.contains('is-turned');
+      set(turned);
+      if (hadFocus) {
+        var btn = (turned ? back : front).querySelector('.turn');
+        if (btn) btn.focus({ preventScroll: true });
+      }
+    });
+  });
+
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduce && 'IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    document.querySelectorAll('.reveal').forEach(function (el) {
+      if (el.getBoundingClientRect().top > window.innerHeight) io.observe(el);
+    });
+  }
+})();
+</script>
+</body>
+</html>
