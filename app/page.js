@@ -1,6 +1,14 @@
 import Card from "./card";
 import { characters } from "./characters";
 
+const BOOK_URL = "https://www.wattpad.com/story/390928454-animus-despertados";
+
+const ReadLink = () => (
+  <a className="read-link" href={BOOK_URL} target="_blank" rel="noopener noreferrer">
+    Ler no Wattpad <span aria-hidden="true">→</span>
+  </a>
+);
+
 const Ornament = () => (
   <svg className="ornament" viewBox="0 0 56 12" fill="currentColor" aria-hidden="true">
     <path d="M8 6 11 3l3 3-3 3z" />
@@ -40,6 +48,7 @@ export default function Home() {
               E algo muito antigo, chamado o Esquecido, percebeu que os despertados voltaram.
             </p>
           </div>
+          <ReadLink />
           <p className="place">São Vicente · Santos · Baixada Santista</p>
         </div>
       </header>
@@ -95,6 +104,7 @@ export default function Home() {
             <div className="dedication">
               <Ornament />
               <p>A Parte 1 de Animus tem um prólogo e vinte capítulos. Vale começar hoje.</p>
+              <ReadLink />
               <p className="sign">Um leitor</p>
             </div>
           </div>
