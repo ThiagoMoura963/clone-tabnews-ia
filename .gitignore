@@ -1,1 +1,4 @@
 ANIMUS.pdf
+node_modules/
+.next/
+out/
